@@ -1,0 +1,94 @@
+{
+  "description": "Allowlisted public-demo, synthetic and aggregate outputs for local PULSE project page. No patient IDs or learned weights are exported. Density curves are smoothed from saved samples.",
+  "manuscript_commit": "b713de2",
+  "code_url": "https://github.com/manscrober/pulse-artifact",
+  "sources": [
+    {
+      "path": "paper-drafts/pulse_bspline_submission_minimal_20261102/data/demo_bspline_rollouts_public.npz",
+      "kind": "public MIMIC-IV demo and generated forecasts",
+      "sha256": "ff877de6fdae8c0e2311e1abe693c743d8e6bf58514ea0bae8b2fcecfb8a9789"
+    },
+    {
+      "path": "poster_projects/pulse_neurips_bspline_20261106/assets/pooled_recorded_distribution_aggregates.json",
+      "kind": "cohort aggregates only",
+      "sha256": "bb5e9d55192a770c50db8ffd7bdac6a5fa8ee9454b9329c1ab719abd99975e4c"
+    },
+    {
+      "path": "paper-drafts/pulse_bspline_submission_minimal_20261102/data/demo_heart_rate_spline_public.npz",
+      "kind": "fitted public-demo prediction; no trained network weights",
+      "sha256": "0f8af5668a0ed35c97fcab870224c60c710b01d586c1d01722c5f0606dc7023c"
+    },
+    {
+      "path": "poster_projects/pulse_neurips_bspline_20261106/assets/demo_bspline_conditional_mixture_public.npz",
+      "kind": "public-demo conditional density curves",
+      "sha256": "29e88cec5b5ed58cc1f48088ce06b3746b7d9121454cd896dfb28dbaa57e6381"
+    },
+    {
+      "path": "paper-drafts/pulse_bspline_submission_minimal_20261102/data/demo_seeded_bspline_public.npz",
+      "kind": "synthetic trajectories initialized from public demo",
+      "sha256": "dc44e741ef6a03e2176a601d4c8e203ae006afbe99e3f93887901a570827eaf7"
+    },
+    {
+      "path": "paper-drafts/pulse_bspline_submission_minimal_20261102/data/bspline_chart_aggregates.json",
+      "kind": "cohort score aggregates",
+      "sha256": "57e1768c3a1b98c7a3b14d46ec327e192b740a4618ff670775acac9925ed5e83"
+    },
+    {
+      "path": "paper-drafts/pulse_overleaf_20261104/sections/05-results.tex",
+      "kind": "manuscript headline metrics and confidence intervals",
+      "sha256": "8f7a54e984e383f8beb2e06d4cccb0fe2488769e735bc6b6cec9f23df035ba76"
+    },
+    {
+      "path": "presentations/pulse_neurips_20261111/architecture.png",
+      "kind": "public-demo architecture artwork",
+      "sha256": "644bfc83c2900877a7ae736951f63ea362316d4fd540c86b0beb4f92a08019ca"
+    },
+    {
+      "path": "paper-drafts/pulse_overleaf_20261104/figures/continuous_time_encoding.png",
+      "kind": "method illustration",
+      "sha256": "debeaa91945bb352a9d96d9dc60eb4f1ce790efb6a828584149b789e33b860e8"
+    },
+    {
+      "path": "paper-drafts/pulse_overleaf_20261104/figures/bspline_per_variable_skill.png",
+      "kind": "cohort aggregates",
+      "sha256": "4d9b0fd463d630d12f0176039df85cf775be3dc171fc5b050688ee805c3720ef"
+    },
+    {
+      "path": "paper-drafts/pulse_overleaf_20261104/figures/demo_bspline_density_gallery.png",
+      "kind": "public MIMIC-IV demo",
+      "sha256": "0588d7b39ac6850f66f94b8177c4c0921cfafbf7313b3c2ff46b39b9433bd916"
+    },
+    {
+      "path": "poster_projects/pulse_neurips_bspline_20261106/assets/drive_epsrc_color_cutout.png",
+      "kind": "official funding artwork",
+      "sha256": "cd512bdde382f92f380ec2f426883039ffa52f708a14694dc050b98055fc4be0"
+    },
+    {
+      "path": "poster_projects/pulse_neurips_bspline_20261106/build/overview_pooled_20261107.png",
+      "kind": "public-demo, synthetic and aggregate poster",
+      "sha256": "46b789d3f64f6bc56cb9739a4f6370dc8484abaff86c5dc906949539c4414651"
+    },
+    {
+      "path": "paper-drafts/pulse_bspline_submission_minimal_20261102/camera_ready.pdf",
+      "kind": "camera-ready B-spline manuscript",
+      "sha256": "e9894fd9b894cbe67736207b3fe42c656fcc7f07a54d90c54d15580f045877ca"
+    },
+    {
+      "path": "poster_projects/pulse_neurips_bspline_20261106/build/poster.pdf",
+      "kind": "public-demo, synthetic and aggregate poster",
+      "sha256": "6c776b09f443eba681682ea6d11aa1a679a84bfaa73266603d015ead76ef6783"
+    }
+  ],
+  "outputs": {
+    "assets/time-encoding.webp": "d9b1547ce38c666711b890267b8f4bc26643bd4d8d8d934b5d3eedf2ffd3c25c",
+    "assets/poster.webp": "ecb1d3ac7d5dc3b1ce741da331f3f72a03f4bb9be2fef2ca29256e67afe3732a",
+    "assets/pulse-paper.pdf": "e9894fd9b894cbe67736207b3fe42c656fcc7f07a54d90c54d15580f045877ca",
+    "assets/architecture.webp": "1e1cc6316250d8fd6a4235973bacd9e944616a84c4b75e97342cef014abd58bf",
+    "assets/pulse-poster.pdf": "6c776b09f443eba681682ea6d11aa1a679a84bfaa73266603d015ead76ef6783",
+    "assets/data.js": "0cb4f9e19da122b38eb77ff38ad57687c05977bf762f09df88a8243887d8d234",
+    "assets/density-gallery.webp": "5307d200903b823986a0b2602ba88b6416e6fc9f83ec68f47dcdfb5aa5064485",
+    "assets/funding.webp": "391418dc403a2d9bc9ca380d1d5e6f93e169766c2d756a151c02700b10c7f4c8",
+    "assets/favicon.svg": "14ac3f9106a84ee8828bf878cefa5ee62844d943dd825d3be5ed0b3f9f237643",
+    "assets/variable-skill.webp": "6bb269ec28a391750035670791046b644180c9db37098e3b232c5c7b8093bdd3"
+  }
+}

@@ -1,5 +1,8 @@
 # PULSE
 
+The [project page](https://manscrober.github.io/pulse-artifact/) presents the paper, interactive figures and poster.
+The [animated poster presentation](https://manscrober.github.io/pulse-artifact/presentation/) provides a guided walkthrough.
+
 PULSE generates multivariable intensive-care trajectories conditioned on a
 patient's history and treatments. The default patient model uses covariance
 groups and a monotone cubic B-spline output for each continuous variable.
