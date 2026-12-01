@@ -262,7 +262,7 @@ footer img { width: 210px; max-height: 95px; object-fit: contain; margin-left: a
   .hero .hero-plot { height: 390px; }
 }
 
-.film video, .film-scene video {
+.film video {
   display: block;
   width: 100%;
   height: auto;
@@ -271,7 +271,36 @@ footer img { width: 210px; max-height: 95px; object-fit: contain; margin-left: a
   background: #f6f5ef;
 }
 .film figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
-.film-scene { max-width: 800px; margin: 28px auto 36px; }
+.web-animation { max-width: 860px; margin: 28px auto 42px; }
+.web-animation canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #f8f7f2;
+}
+.web-animation figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 11px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.animation-replay {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid #c9d6ce;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--teal);
+  font-size: 12px;
+}
+.animation-replay:hover { background: #f0f5f1; }
 .density-visual { max-width: 720px; margin: 0 auto 32px; }
 .density-visual .hero-plot { height: clamp(310px, 48vw, 440px); }
 
@@ -285,4 +314,6 @@ footer img { width: 210px; max-height: 95px; object-fit: contain; margin-left: a
   .hero h1 { order: -2; margin-bottom: 0; }
   .hero .film { order: -1; }
   .hero .hero-intro, .hero .actions, .hero .authors { margin: 0; }
+  .web-animation { margin: 22px -10px 34px; }
+  .web-animation figcaption { padding: 10px 10px 0; font-size: 12px; }
 }

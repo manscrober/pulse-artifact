@@ -104,29 +104,3 @@ if(!D||!window.Plotly){document.querySelectorAll('.loading').forEach(p=>p.textCo
  wire();hero();results();
  lazy('trajectoryPlot',patient);lazy('spline3d',spline3d);lazy('populationFirst',population);lazy('convergencePlot',convergence);lazy('syntheticPlot',synthetic);
 }
-
-// Play an excerpt once when it comes into view. Native controls allow replay.
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const excerpts = document.querySelectorAll('.film-scene video');
-if ('IntersectionObserver' in window) {
-  const started = new WeakSet();
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const video = entry.target;
-      if (!entry.isIntersecting) {
-        video.pause();
-      } else if (entry.intersectionRatio >= 0.6 && !document.hidden &&
-                 !reducedMotion.matches && !navigator.connection?.saveData && !started.has(video)) {
-        started.add(video);
-        video.play().catch(() => {}); // Manual playback remains available.
-      }
-    }
-  }, {threshold: [0, 0.6]});
-  for (const video of excerpts) {
-    video.addEventListener('play', () => started.add(video), {once: true});
-    observer.observe(video);
-  }
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) excerpts.forEach(video => video.pause());
-  });
-}

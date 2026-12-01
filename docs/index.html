@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:image" content="https://manscrober.github.io/pulse-artifact/assets/poster.webp">
 <meta property="og:url" content="https://manscrober.github.io/pulse-artifact/"><link rel="canonical" href="https://manscrober.github.io/pulse-artifact/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
-<script defer src="vendor/plotly.min.js"></script><script defer src="assets/data.js"></script><script defer src="app.js"></script>
+<script defer src="vendor/plotly.min.js"></script><script defer src="assets/data.js"></script><script defer src="app.js"></script><script defer src="animations.js"></script>
 </head>
 <body>
 <a class="skip" href="#problem">Skip to content</a>
@@ -40,8 +40,9 @@
 <p>Predicting a patient’s future involves uncertainty about both the values that will be observed and how variable those values may be. Two patients with the same expected heart rate can have different ranges of plausible outcomes. A simulator should be able to represent those differences and update them as new observations, treatments and events become part of the patient’s history.</p>
 <p>Generating realistic synthetic records also requires accuracy at two levels. Individual trajectories should reflect the patient’s condition, while distributions across many simulated patients should resemble those in recorded data. Agreement at one level does not establish agreement at the other, so we examine patient-level forecasts and population-level distributions separately.</p>
 <p>Existing sequential simulators provide a foundation for this work. PULSE extends that approach by learning continuous distributions whose shape and spread depend on patient state. This changing variability is called <em>heteroskedasticity</em>. We also want simulated trajectories to respond to changes in treatment. A controlled synthetic benchmark, where treatment effects are known, lets us examine that behaviour before considering clinical applications.</p>
-</div><figure class="film-scene">
-<video controls muted playsinline preload="none" width="960" height="540" poster="media/futures.jpg" aria-label="Animation illustrating possible futures for one ICU patient and a simulated ward" src="media/futures.mp4"></video>
+</div><figure class="web-animation" data-scene="futures">
+<canvas width="960" height="540" role="img" aria-label="Animated possible futures for a patient in intensive care"></canvas>
+<figcaption><span>One recorded history can lead to many possible futures.</span><button type="button" class="animation-replay">Replay</button></figcaption>
 </figure>
 </section>
 
@@ -61,8 +62,9 @@
 
 <section id="method" class="section method-section">
 <div class="section-head"><h2>How PULSE generates trajectories</h2><p>PULSE represents patient history using observed values, observation masks, treatments and static patient information. Variables whose changes are correlated in the training data share an encoder, while each variable retains its own output distribution. Sharing an encoder lets related measurements reuse the same computation over patient history.</p><p>The model predicts binary patient state before continuous physiology. Each continuous head then predicts a location, a scale and a monotone B-spline transformation conditioned on history and the next binary state. A sampled patient state is appended to history, and a separate treatment policy supplies actions for subsequent steps. Repeating this process generates a possible trajectory.</p></div>
-<figure class="film-scene">
-<video controls muted playsinline preload="none" width="960" height="540" poster="media/model.jpg" aria-label="Animation of conditioning on patient history, sampling the next hour and shaping its distribution with a B-spline" src="media/model.mp4"></video>
+<figure class="web-animation" data-scene="model">
+<canvas width="960" height="540" role="img" aria-label="Animated recursive generation of one patient hour"></canvas>
+<figcaption><span>PULSE predicts a distribution, samples the next state and adds it to patient history.</span><button type="button" class="animation-replay">Replay</button></figcaption>
 </figure>
 <figure class="architecture-figure"><a href="assets/architecture.webp" target="_blank" rel="noopener" title="Open full architecture figure"><img src="assets/architecture.webp" loading="lazy" alt="PULSE architecture: patient history, grouped transformers, B-spline distributions and recursively sampled trajectories"></a><figcaption>Patient history, covariance-grouped encoders and B-spline output distributions. Individual examples use public MIMIC-IV demo data.</figcaption></figure>
 <div class="spline-explainer"><div class="spline-copy"><h3>The B-spline output distribution</h3><p>A B-spline is a smooth curve built from simple polynomial pieces. PULSE learns an increasing transformation conditioned on patient history. Its bends can change the skew, tails and spread of a distribution.</p><p>Slide from input to output to reveal one fitted heart-rate transformation. Intermediate stages interpolate between the two maps for illustration.</p><label class="transform-label" for="transform">Reveal transformation <output id="transformValue">100%</output></label><input id="transform" type="range" min="0" max="100" value="100" aria-label="Reveal spline transformation">
@@ -73,8 +75,9 @@
 </section>
 
 <section class="section population-section" id="population"><div class="section-head"><h2>Distributions across patients</h2><p>These figures compare recorded measurements with values generated for the same held-out patients. The first panel shows the first forecast hour; the second pools hours 6–24. Comparing the panels reveals how each model’s population distribution changes as generated values feed back into its history. Select a measurement and use the model labels to choose which curves are visible.</p></div>
-<figure class="film-scene">
-<video controls muted playsinline preload="none" width="960" height="540" poster="media/distributions.jpg" aria-label="Animation comparing Gaussian and PULSE distributions and their shapes across patients and hours" src="media/distributions.mp4"></video>
+<figure class="web-animation" data-scene="distributions">
+<canvas width="960" height="540" role="img" aria-label="Animated comparison of fixed Gaussian and patient-dependent PULSE distributions"></canvas>
+<figcaption><span>PULSE learns skew, tails and spread from each patient history.</span><button type="button" class="animation-replay">Replay</button></figcaption>
 </figure>
 <div class="panel population-panel"><div class="panel-toolbar"><div class="segmented" id="populationVariables" role="group" aria-label="Population measurement"><button class="active" data-variable="hr" aria-pressed="true">Heart rate</button><button data-variable="map" aria-pressed="false">Blood pressure</button><button data-variable="rr" aria-pressed="false">Respiratory rate</button></div></div>
 <div class="model-toggles" id="modelToggles" role="group" aria-label="Distribution models"></div>
@@ -89,15 +92,17 @@
 <div class="paired-difference" id="pairedDifference"></div>
 <p class="figure-note">Brackets give 95% patient-bootstrap intervals. <strong>Bold</strong> marks the best value and values whose paired interval against it includes zero. <u>Underlining</u> marks the next tier by the same rule. This expresses a lack of detected difference; it does not establish equivalence. Coverage tiers use proximity to 0.90.</p>
 <details class="evaluation-note"><summary>What do these scores measure?</summary><p>Vector root mean squared error (VRMSE) measures error after averaging sampled trajectories. Continuous ranked probability score (CRPS) evaluates the full forecast distribution; lower values are better. Coverage measures how often a central 90% forecast interval contains the target, with 0.90 as its reference.</p><p>The main comparison uses forward-filled and post-event padded targets. G-Transformer is our reimplementation. Each row uses one fitted model; patient-bootstrap intervals describe variation across patients. Training initialization and model settings are documented in the paper and code repository.</p></details></div>
-<figure class="film-scene">
-<video controls muted playsinline preload="none" width="960" height="540" poster="media/forecast-scores.jpg" aria-label="Animation of forecast scores and the number of simulated trajectories" src="media/forecast-scores.mp4"></video>
+<figure class="web-animation" data-scene="forecast-scores">
+<canvas width="960" height="540" role="img" aria-label="Animated forecast scores and number of simulated trajectories"></canvas>
+<figcaption><span>Better conditional distributions improve aggregate forecasts with fewer sampled trajectories.</span><button type="button" class="animation-replay">Replay</button></figcaption>
 </figure>
 <div class="convergence-layout"><div><h3>Convergence as more trajectories are sampled</h3><p>Averaging more sampled trajectories stabilizes the mean forecast. These curves rescore increasing subsets of the same 100 saved paths.</p><p>At hour 6, 32 B-spline paths yield VRMSE 6.086, compared with 6.277 for 100 G-Transformer paths. This is a score comparison; total compute also depends on architecture, hardware and implementation.</p><p class="small">Subset curves show sample convergence for these fits. They do not measure timing or independent reruns.</p></div><div class="panel"><div id="convergencePlot" class="plot"></div></div></div>
 </section>
 
 <section class="section synthetic-section" id="treatments"><div class="section-head"><h2>Treatment responses in a synthetic benchmark</h2><p>A cardiovascular benchmark inspired by CVSim provides a setting in which treatment responses are known. We fit a separate B-spline model to synthetic trajectories, including treatment-escalation regimes, and compare its predictions with the simulator under two treatment histories starting from the same patient state.</p></div>
-<figure class="film-scene">
-<video controls muted playsinline preload="none" width="960" height="540" poster="media/treatments.jpg" aria-label="Animation comparing simulated and predicted responses to treatment escalation" src="media/treatments.mp4"></video>
+<figure class="web-animation" data-scene="treatments">
+<canvas width="960" height="540" role="img" aria-label="Animated comparison of simulated and predicted responses to treatment escalation"></canvas>
+<figcaption><span>A controlled simulator reveals whether PULSE recovers a known treatment response.</span><button type="button" class="animation-replay">Replay</button></figcaption>
 </figure>
 <div class="synthetic-layout"><div class="synthetic-copy"><div class="segmented" id="syntheticVariables" role="group" aria-label="Synthetic measurement"><button class="active" data-variable="map" aria-pressed="true">Arterial pressure</button><button data-variable="cvp" aria-pressed="false">Venous pressure</button><button data-variable="hr" aria-pressed="false">Heart rate</button></div><p>This illustration starts from public-demo patient information. Solid lines show the synthetic simulator; dashed lines show model means, with central 90% ranges from 64 paths per treatment policy.</p><label class="check"><input type="checkbox" id="showReference" checked> Show reference treatment policy</label><div class="effect-comparison" id="effectComparison"></div></div><div class="synthetic-chart"><div id="syntheticPlot" class="plot"></div><div class="chart-legend"><span><i class="line" style="background:#637780"></i> Reference policy</span><span><i class="line" style="background:#b87736"></i> Escalation</span><span>Solid: simulator · dashed: PULSE</span></div><p class="figure-note">Treatment changes at simulation step 34. Shading shows variation across generated paths from a single fitted model.</p></div></div>
 <p class="synthetic-footnote">Across 16 held-out synthetic patient pairs, the mean arterial-pressure response was 5.34 mmHg for PULSE and 5.47 mmHg for the simulator, using 32 paths per policy. Recovering known synthetic responses is one step toward evaluating treatment-sensitive simulation. Clinical treatment effects require additional causal and clinical validation.</p></section>
