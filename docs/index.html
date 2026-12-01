@@ -24,11 +24,14 @@
 <div class="actions"><a class="button mint" href="#explore">Explore forecasts</a><a class="text-link" href="assets/pulse-paper.pdf" target="_blank" rel="noopener">Read the paper</a><a class="text-link" href="https://github.com/manscrober/pulse-artifact" target="_blank" rel="noopener">See the code</a></div>
 <div class="authors">Robert Lennart Manschke · Angus Roberts · Julia Ive<span>King’s College London & University College London</span></div>
 </div>
-<div class="hero-visual">
-<div id="heroPlot" class="plot hero-plot" role="img" aria-label="Interactive three-dimensional predicted heart-rate density over time"><p class="loading">Loading forecast distributions…</p></div>
-<div class="hero-controls"><label>Measurement<select id="heroVariable"><option value="hr">Heart rate</option><option value="map">Mean blood pressure</option><option value="rr">Respiratory rate</option></select></label><button id="resetView" class="small-button">Reset view ↺</button><label class="opacity-control">Surface opacity<input id="opacity" type="range" min="0.15" max="0.9" value="0.45" step="0.05"></label></div>
-<p class="hero-caption">B-spline forecast densities for a patient in the public MIMIC-IV demo database. The red line follows recorded measurements. Drag the figure to rotate it, or scroll over it to zoom.</p>
-</div>
+<figure class="hero-visual film">
+<video controls playsinline preload="none" width="1920" height="1080" poster="media/film.jpg" aria-label="PULSE at NeurIPS 2026, animated film">
+<source src="media/pulse-neurips.mp4" type="video/mp4">
+<track kind="chapters" src="media/chapters.vtt" srclang="en" label="Scenes" default>
+<a href="media/pulse-neurips.mp4">Watch the PULSE film</a>
+</video>
+<figcaption>PULSE at NeurIPS 2026 · 1 min 40 s</figcaption>
+</figure>
 
 </section>
 
@@ -37,10 +40,18 @@
 <p>Predicting a patient’s future involves uncertainty about both the values that will be observed and how variable those values may be. Two patients with the same expected heart rate can have different ranges of plausible outcomes. A simulator should be able to represent those differences and update them as new observations, treatments and events become part of the patient’s history.</p>
 <p>Generating realistic synthetic records also requires accuracy at two levels. Individual trajectories should reflect the patient’s condition, while distributions across many simulated patients should resemble those in recorded data. Agreement at one level does not establish agreement at the other, so we examine patient-level forecasts and population-level distributions separately.</p>
 <p>Existing sequential simulators provide a foundation for this work. PULSE extends that approach by learning continuous distributions whose shape and spread depend on patient state. This changing variability is called <em>heteroskedasticity</em>. We also want simulated trajectories to respond to changes in treatment. A controlled synthetic benchmark, where treatment effects are known, lets us examine that behaviour before considering clinical applications.</p>
-</div></section>
+</div><figure class="film-scene">
+<video controls muted playsinline preload="none" width="960" height="540" poster="media/futures.jpg" aria-label="Animation illustrating possible futures for one ICU patient and a simulated ward" src="media/futures.mp4"></video>
+</figure>
+</section>
 
 <section class="section patient-section" id="explore">
 <div class="section-head"><h2>Patient-level forecasts</h2><p>The example below follows a patient from the public MIMIC-IV demo database. PULSE reads the available history and generates possible subsequent trajectories. Select a measurement and move through forecast hours to compare the distribution at each hour with the recorded value. The trajectory view shows how uncertainty accumulates across generated histories.</p></div>
+<div class="density-visual">
+<div id="heroPlot" class="plot hero-plot" role="img" aria-label="Three-dimensional forecast densities over time"><p class="loading">Loading forecast distributions…</p></div>
+<div class="hero-controls"><label>Measurement<select id="heroVariable"><option value="hr">Heart rate</option><option value="map">Mean blood pressure</option><option value="rr">Respiratory rate</option></select></label><button id="resetView" class="small-button">Reset view ↺</button><label class="opacity-control">Surface opacity<input id="opacity" type="range" min="0.15" max="0.9" value="0.45" step="0.05"></label></div>
+<p class="hero-caption">B-spline forecast densities for a patient in the public MIMIC-IV demo database. The red line follows recorded measurements. <span class="desktop-gesture">Drag to rotate the surface or scroll over it to zoom.</span></p>
+</div>
 <div class="explorer panel"><div class="panel-toolbar"><div class="segmented" id="patientVariables" role="group" aria-label="Patient measurement"><button class="active" data-variable="hr" aria-pressed="true">Heart rate</button><button data-variable="map" aria-pressed="false">Blood pressure</button><button data-variable="rr" aria-pressed="false">Respiratory rate</button></div><label class="check"><input type="checkbox" id="showPaths" checked> Show sampled paths</label></div>
 <div class="patient-charts"><div><div class="chart-heading"><h3>Possible trajectories</h3><span>Forecast begins at hour 6</span></div><div id="trajectoryPlot" class="plot"></div></div><div><div class="chart-heading"><h3>Distribution at the selected hour</h3><span id="hourHeading">Hour 13</span></div><div id="slicePlot" class="plot"></div></div></div>
 <div class="time-control"><button id="playTime" class="circle-button" aria-label="Animate forecast hours">▶</button><span>ICU hour</span><input type="range" id="hour" min="6" max="24" value="13" step="1" aria-label="Forecast hour"><output id="hourValue" for="hour">13</output></div>
@@ -50,6 +61,9 @@
 
 <section id="method" class="section method-section">
 <div class="section-head"><h2>How PULSE generates trajectories</h2><p>PULSE represents patient history using observed values, observation masks, treatments and static patient information. Variables whose changes are correlated in the training data share an encoder, while each variable retains its own output distribution. Sharing an encoder lets related measurements reuse the same computation over patient history.</p><p>The model predicts binary patient state before continuous physiology. Each continuous head then predicts a location, a scale and a monotone B-spline transformation conditioned on history and the next binary state. A sampled patient state is appended to history, and a separate treatment policy supplies actions for subsequent steps. Repeating this process generates a possible trajectory.</p></div>
+<figure class="film-scene">
+<video controls muted playsinline preload="none" width="960" height="540" poster="media/model.jpg" aria-label="Animation of conditioning on patient history, sampling the next hour and shaping its distribution with a B-spline" src="media/model.mp4"></video>
+</figure>
 <figure class="architecture-figure"><a href="assets/architecture.webp" target="_blank" rel="noopener" title="Open full architecture figure"><img src="assets/architecture.webp" loading="lazy" alt="PULSE architecture: patient history, grouped transformers, B-spline distributions and recursively sampled trajectories"></a><figcaption>Patient history, covariance-grouped encoders and B-spline output distributions. Individual examples use public MIMIC-IV demo data.</figcaption></figure>
 <div class="spline-explainer"><div class="spline-copy"><h3>The B-spline output distribution</h3><p>A B-spline is a smooth curve built from simple polynomial pieces. PULSE learns an increasing transformation conditioned on patient history. Its bends can change the skew, tails and spread of a distribution.</p><p>Slide from input to output to reveal one fitted heart-rate transformation. Intermediate stages interpolate between the two maps for illustration.</p><label class="transform-label" for="transform">Reveal transformation <output id="transformValue">100%</output></label><input id="transform" type="range" min="0" max="100" value="100" aria-label="Reveal spline transformation">
 <p class="equation">z ∼ 𝒩(0, 1) <span>→</span> μ(h) + σ(h) f(z; h)</p><p class="small">Here <i>h</i> represents patient history; the location, scale and transform all depend on it.</p></div>
@@ -59,6 +73,9 @@
 </section>
 
 <section class="section population-section" id="population"><div class="section-head"><h2>Distributions across patients</h2><p>These figures compare recorded measurements with values generated for the same held-out patients. The first panel shows the first forecast hour; the second pools hours 6–24. Comparing the panels reveals how each model’s population distribution changes as generated values feed back into its history. Select a measurement and use the model labels to choose which curves are visible.</p></div>
+<figure class="film-scene">
+<video controls muted playsinline preload="none" width="960" height="540" poster="media/distributions.jpg" aria-label="Animation comparing Gaussian and PULSE distributions and their shapes across patients and hours" src="media/distributions.mp4"></video>
+</figure>
 <div class="panel population-panel"><div class="panel-toolbar"><div class="segmented" id="populationVariables" role="group" aria-label="Population measurement"><button class="active" data-variable="hr" aria-pressed="true">Heart rate</button><button data-variable="map" aria-pressed="false">Blood pressure</button><button data-variable="rr" aria-pressed="false">Respiratory rate</button></div></div>
 <div class="model-toggles" id="modelToggles" role="group" aria-label="Distribution models"></div>
 <div class="population-charts"><div><div class="chart-heading"><h3>First forecast hour</h3><span>Hour 6</span></div><div id="populationFirst" class="plot"></div></div><div><div class="chart-heading"><h3>Across forecast hours</h3><span>Hours 6–24</span></div><div id="populationPooled" class="plot"></div></div></div>
@@ -72,10 +89,16 @@
 <div class="paired-difference" id="pairedDifference"></div>
 <p class="figure-note">Brackets give 95% patient-bootstrap intervals. <strong>Bold</strong> marks the best value and values whose paired interval against it includes zero. <u>Underlining</u> marks the next tier by the same rule. This expresses a lack of detected difference; it does not establish equivalence. Coverage tiers use proximity to 0.90.</p>
 <details class="evaluation-note"><summary>What do these scores measure?</summary><p>Vector root mean squared error (VRMSE) measures error after averaging sampled trajectories. Continuous ranked probability score (CRPS) evaluates the full forecast distribution; lower values are better. Coverage measures how often a central 90% forecast interval contains the target, with 0.90 as its reference.</p><p>The main comparison uses forward-filled and post-event padded targets. G-Transformer is our reimplementation. Each row uses one fitted model; patient-bootstrap intervals describe variation across patients. Training initialization and model settings are documented in the paper and code repository.</p></details></div>
+<figure class="film-scene">
+<video controls muted playsinline preload="none" width="960" height="540" poster="media/forecast-scores.jpg" aria-label="Animation of forecast scores and the number of simulated trajectories" src="media/forecast-scores.mp4"></video>
+</figure>
 <div class="convergence-layout"><div><h3>Convergence as more trajectories are sampled</h3><p>Averaging more sampled trajectories stabilizes the mean forecast. These curves rescore increasing subsets of the same 100 saved paths.</p><p>At hour 6, 32 B-spline paths yield VRMSE 6.086, compared with 6.277 for 100 G-Transformer paths. This is a score comparison; total compute also depends on architecture, hardware and implementation.</p><p class="small">Subset curves show sample convergence for these fits. They do not measure timing or independent reruns.</p></div><div class="panel"><div id="convergencePlot" class="plot"></div></div></div>
 </section>
 
 <section class="section synthetic-section" id="treatments"><div class="section-head"><h2>Treatment responses in a synthetic benchmark</h2><p>A cardiovascular benchmark inspired by CVSim provides a setting in which treatment responses are known. We fit a separate B-spline model to synthetic trajectories, including treatment-escalation regimes, and compare its predictions with the simulator under two treatment histories starting from the same patient state.</p></div>
+<figure class="film-scene">
+<video controls muted playsinline preload="none" width="960" height="540" poster="media/treatments.jpg" aria-label="Animation comparing simulated and predicted responses to treatment escalation" src="media/treatments.mp4"></video>
+</figure>
 <div class="synthetic-layout"><div class="synthetic-copy"><div class="segmented" id="syntheticVariables" role="group" aria-label="Synthetic measurement"><button class="active" data-variable="map" aria-pressed="true">Arterial pressure</button><button data-variable="cvp" aria-pressed="false">Venous pressure</button><button data-variable="hr" aria-pressed="false">Heart rate</button></div><p>This illustration starts from public-demo patient information. Solid lines show the synthetic simulator; dashed lines show model means, with central 90% ranges from 64 paths per treatment policy.</p><label class="check"><input type="checkbox" id="showReference" checked> Show reference treatment policy</label><div class="effect-comparison" id="effectComparison"></div></div><div class="synthetic-chart"><div id="syntheticPlot" class="plot"></div><div class="chart-legend"><span><i class="line" style="background:#637780"></i> Reference policy</span><span><i class="line" style="background:#b87736"></i> Escalation</span><span>Solid: simulator · dashed: PULSE</span></div><p class="figure-note">Treatment changes at simulation step 34. Shading shows variation across generated paths from a single fitted model.</p></div></div>
 <p class="synthetic-footnote">Across 16 held-out synthetic patient pairs, the mean arterial-pressure response was 5.34 mmHg for PULSE and 5.47 mmHg for the simulator, using 32 paths per policy. Recovering known synthetic responses is one step toward evaluating treatment-sensitive simulation. Clinical treatment effects require additional causal and clinical validation.</p></section>
 

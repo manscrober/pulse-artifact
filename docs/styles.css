@@ -261,3 +261,28 @@ footer img { width: 210px; max-height: 95px; object-fit: contain; margin-left: a
   .hero-visual { max-width: 700px; width: 100%; margin: 0 auto; }
   .hero .hero-plot { height: 390px; }
 }
+
+.film video, .film-scene video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+  background: #f6f5ef;
+}
+.film figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.film-scene { max-width: 800px; margin: 28px auto 36px; }
+.density-visual { max-width: 720px; margin: 0 auto 32px; }
+.density-visual .hero-plot { height: clamp(310px, 48vw, 440px); }
+
+@media (max-width: 760px), (pointer: coarse), (hover: none) {
+  /* Plotly places gesture listeners on canvas and SVG layers inside each plot. */
+  .plot, .plot * { pointer-events: none !important; }
+  .desktop-gesture, #resetView { display: none; }
+}
+@media (max-width: 760px) {
+  .hero-content { display: contents; }
+  .hero h1 { order: -2; margin-bottom: 0; }
+  .hero .film { order: -1; }
+  .hero .hero-intro, .hero .actions, .hero .authors { margin: 0; }
+}
